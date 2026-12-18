@@ -1,0 +1,19 @@
+{
+  "$entity": "signal",
+  "Title": "sing-box · 原始日志",
+  "Description": "sing-box 原始日志。可选清理策略保留 7 天。",
+  "Filters": [
+    {
+      "Description": null,
+      "DescriptionIsExcluded": false,
+      "Filter": "Source = 'sing-box'",
+      "FilterNonStrict": null
+    }
+  ],
+  "Columns": [],
+  "IsProtected": true,
+  "IsIndexSuppressed": false,
+  "Grouping": "Explicit",
+  "ExplicitGroupName": "sing-box",
+  "OwnerId": null
+}

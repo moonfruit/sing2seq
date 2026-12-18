@@ -1,0 +1,19 @@
+{
+  "$entity": "signal",
+  "Title": "sing-box · 流量对账",
+  "Description": "按对账窗口核对采集字节、补录量与队列状态。",
+  "Filters": [
+    {
+      "Description": null,
+      "DescriptionIsExcluded": false,
+      "Filter": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
+      "FilterNonStrict": null
+    }
+  ],
+  "Columns": [],
+  "IsProtected": false,
+  "IsIndexSuppressed": false,
+  "Grouping": "Explicit",
+  "ExplicitGroupName": "sing-box",
+  "OwnerId": null
+}

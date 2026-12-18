@@ -1,0 +1,19 @@
+{
+  "$entity": "signal",
+  "Title": "sing-box · Router",
+  "Description": "筛选使用 --instance router 写入的日志和流量。",
+  "Filters": [
+    {
+      "Description": null,
+      "DescriptionIsExcluded": false,
+      "Filter": "Instance = 'router'",
+      "FilterNonStrict": null
+    }
+  ],
+  "Columns": [],
+  "IsProtected": false,
+  "IsIndexSuppressed": false,
+  "Grouping": "Explicit",
+  "ExplicitGroupName": "Instance",
+  "OwnerId": null
+}

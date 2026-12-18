@@ -1,7 +1,7 @@
 {
   "$entity": "signal",
   "Title": "sing-box · 时段流量",
-  "Description": null,
+  "Description": "合并已结束分钟和连接关闭尾段的增量。可选清理策略统一保留两类事件 30 天。",
   "Filters": [
     {
       "Description": null,
@@ -11,7 +11,7 @@
     }
   ],
   "Columns": [],
-  "IsProtected": false,
+  "IsProtected": true,
   "IsIndexSuppressed": false,
   "Grouping": "Explicit",
   "ExplicitGroupName": "sing-box",

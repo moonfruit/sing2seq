@@ -33,7 +33,7 @@
 按实际环境设置 API 服务的 secret。远端使用 HTTPS 并校验证书。该 API 能读到敏感连接信息。建议仅监听回环地址，远程部署时限制可访问的客户端。
 
 ```bash
-sing2seq run --collect -C config --instance mac -u "$SEQ_URL" --status-interval 10s
+sing2seq run --collect -C config --instance macbook -u "$SEQ_URL" --status-interval 10s
 sing2seq collect -D /etc/sing-box -c config.json --instance router -u "$SEQ_URL"
 sing2seq collect --api-url https://router.example.org:9999 --instance router -u "$SEQ_URL"
 ```
@@ -56,13 +56,74 @@ SIGHUP 触发配置重读和重新订阅。`run` 同时转发给内核。重读�
 
 ## 在 Seq 使用
 
-[模板目录](../deploy/seq) 包含两个看板、两个 Signal 和一条归因查询。使用具备相应管理权限的 Seq CLI 连接执行导入。每个目标保留独立的 state 文件，以便下次更新现有对象。导入不会更改数据保留策略。
+### 导入看板和 Signal
+
+[看板模板](../deploy/seq) 包含两个看板、九个共享 Signal 和一条「流量归因」查询。以下命令在项目根目录执行，使用 seqcli 的默认连接。
+
+导入前请确认目标服务器和 API Key 权限。建议使用具备 `Read`、`Write` 和 `Project` 权限的管理连接。四个受保护的 Signal 需要 `Project` 权限，即使不导入清理策略也需要此权限。
 
 ```bash
-seqcli template import -s "$SEQ_URL" -i ./deploy/seq --state "$HOME/sing2seq-dashboard.state"
+seqcli template import -i ./deploy/seq --state "$HOME/sing2seq-dashboard.state"
 ```
 
-「流量与路由」按实例分组，涵盖上下行、出口、应用、主域、客户端、规则与出口、采集缺口、不完整连接及两项队列状态。「流量采集质量」显示字节覆盖率、内核与采集量、未解释流量、补回连接和字节数、缺口与排队情况。默认队列图使用对账记录。按应用统计需要内核能获取进程信息，路由器上宜优先看 SourceIP。诊断记录使用 Source = 'sing2seq'，状态记录使用 Source = 'sing-box-status'。
+每台 Seq 服务器单独保管一个 state 文件。从 v1.4.0 升级时沿用原文件，seqcli 会按模板文件名更新已有对象。请先克隆要保留的自定义看板。
+
+只导入此目录不会创建清理策略。如果已启用清理策略，更新 Signal 会改变关联策略的匹配范围。
+
+| Signal（均以 sing-box · 开头） | 在 Events 和看板中的用途 |
+| --- | --- |
+| 时段流量 | 统计分钟增量与关闭尾段，供用量、出口与排名图使用 |
+| 连接明细 | 查看已关闭连接。不完整连接图额外筛选 `Complete = false` |
+| 原始日志 | 用 `ConnectionId` 与时间范围回查 sing-box 日志 |
+| 采集诊断 | 查看 `Source = 'sing2seq'` 的启动、对账、缺口和其他诊断 |
+| 流量对账、采集异常 | 分别查看对账窗口和缺口原因，供采集质量图使用 |
+| 状态 | 查看启用 `--status-interval` 后的额外采样。采集质量看板的队列图合并状态与对账记录 |
+| Macbook、Router | 分别筛选 `Instance = 'macbook'` 和 `Instance = 'router'`，对应 `--instance macbook` 和 `--instance router` |
+
+### 选择单实例或多实例布局
+
+默认模板按 `Instance` 分组，适合同时观察多台设备。只查看一台设备时，先完成上面的导入，再运行[看板更新脚本](../deploy/seq-dashboards.py)。
+
+```bash
+python3 deploy/seq-dashboards.py --instance macbook
+```
+
+单实例布局在两个看板顶部绑定对应的共享 Signal，图例和表格省去重复的实例名。即使以后有其他设备上报，统计仍只包含选中的实例。
+脚本按 `Instance = 'macbook'` 这样的单条筛选条件查找共享 Signal。找不到或匹配多个时会停止更新。
+
+脚本只更新已有的两个看板。默认使用 `$HOME/sing2seq-dashboard.state` 和 seqcli 默认连接，也可指定 `--state` 和 `--profile`。
+切换到路由器时使用 `--instance router`。省略 `--instance` 可恢复多实例布局。重新导入整个模板目录也会恢复默认布局。
+
+两个实例 Signal 属于独立的 `Instance` 分组，可与 `sing-box` 分组的事件类型组合。不要对整张看板套用「时段流量」，否则诊断和队列图会被过滤掉。
+
+图表通过 `ref(...)` 引用对应的 Signal。Signal 默认启用索引，可在 **Data → Indexing** 查看。索引由 Seq 在后台建立，刚写入的数据也可以直接查询。模板不创建额外的字段索引。
+
+- 「流量与路由」显示上下行和出口趋势，按应用、主域名、规则与出口、实际出口、客户端列出流量前 20 名。出口趋势隐藏固定图例，节点名称和总量可在「出口排名」查看。路由器上宜优先看客户端。
+- 「流量采集质量」集中展示覆盖率、内核与采集量、未解释流量、补回量、不完整连接、采集与投递缺口、队列状态。队列图同时读取对账记录和可选状态采样。
+
+看板先按字节汇总再换算单位，流量最多显示两位小数。较小的差额与队列大小使用 KiB。查询精确字节数可使用「流量归因」或下面的 SQL。
+
+### 可选的数据清理
+
+**导入[清理策略](../deploy/seq-retention)后，Seq 会在后台删除符合条件的过期事件，包括导入前已写入的历史数据。**
+
+先在 **Data → Storage** 或通过 `seqcli retention list` 核对已有策略。更短的全局或重叠策略仍会提前删除事件。在 Events 中确认以下四个共享 Signal 的匹配范围。模板已将它们设为 Protected。
+
+| 匹配的 Signal | 删除超过该期限的事件 | 范围 |
+| --- | --- | --- |
+| 状态 | 3 天 | `sing-box-status` 的 `traffic_status` |
+| 原始日志 | 7 天 | 全部 `Source = 'sing-box'` 日志 |
+| 时段流量 | 30 天 | `traffic_minute` 与 `connection_closed` 一起清理，保留相同的统计周期 |
+| 采集诊断 | 90 天 | 全部 `Source = 'sing2seq'` 诊断，含对账、缺口和投递诊断 |
+
+四条策略覆盖所有匹配的实例，仅作用于事件流 `stream`。没有全局删除规则。请先完成看板导入，再对**同一台服务器使用同一份 state 文件**导入清理模板。state 丢失时先核对已有对象，不要用新文件重复导入。
+
+```bash
+seqcli template import -i ./deploy/seq-retention --state "$HOME/sing2seq-dashboard.state"
+seqcli retention list
+```
+
+更新期限时修改相应模板的 `RetentionTime` 并重复导入，例如 `30.00:00:00` 表示 30 天。停止清理需要在 Seq 中移除对应策略。仅停止导入不会禁用已创建的规则，也无法找回已删除的明细。看板直接查询原始事件，超过保留期的历史统计随之消失。
 
 ### 按发生时间统计用量
 

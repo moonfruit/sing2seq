@@ -1,0 +1,19 @@
+{
+  "$entity": "signal",
+  "Title": "sing-box · 状态",
+  "Description": "启用 --status-interval 时额外写入的状态采样。可选清理策略保留 3 天。",
+  "Filters": [
+    {
+      "Description": null,
+      "DescriptionIsExcluded": false,
+      "Filter": "Source = 'sing-box-status' and EventID = 'traffic_status'",
+      "FilterNonStrict": null
+    }
+  ],
+  "Columns": [],
+  "IsProtected": true,
+  "IsIndexSuppressed": false,
+  "Grouping": "Explicit",
+  "ExplicitGroupName": "sing-box",
+  "OwnerId": null
+}

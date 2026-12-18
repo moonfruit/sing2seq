@@ -14,12 +14,15 @@
           "Joins": [],
           "Measurements": [
             {
-              "Value": "min(Coverage)",
-              "Label": "CoveragePercent"
+              "Value": "if min(Coverage) > 99.99 and min(Coverage) < 100 then 99.99 else round(min(Coverage), 2)",
+              "Label": "覆盖率"
             }
           ],
-          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-reconciliation.template")
+          },
           "GroupBy": [
             "Instance"
           ],
@@ -41,10 +44,10 @@
         "WidthColumns": 6,
         "HeightRows": 1
       },
-      "Description": "同一实例各对账窗口的最低覆盖率。暂未确认的差额单独展示。"
+      "Description": "各对账窗口的最低覆盖率。低于 100% 时最高显示 99.99%，待确认差额单独展示。"
     },
     {
-      "Title": "内核与采集字节数（MiB）",
+      "Title": "内核与采集流量（MiB）",
       "SignalExpression": null,
       "Queries": [
         {
@@ -52,16 +55,19 @@
           "Joins": [],
           "Measurements": [
             {
-              "Value": "sum(KernelBytes) / 1048576",
-              "Label": "KernelMiB"
+              "Value": "round(sum(KernelBytes) / 1048576, 2)",
+              "Label": "内核"
             },
             {
-              "Value": "sum(ObservedBytes) / 1048576",
-              "Label": "ObservedMiB"
+              "Value": "round(sum(ObservedBytes) / 1048576, 2)",
+              "Label": "已采集"
             }
           ],
-          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-reconciliation.template")
+          },
           "GroupBy": [
             "Instance"
           ],
@@ -86,7 +92,7 @@
       "Description": "采集量包含补回及尚未分配到分钟的字节。"
     },
     {
-      "Title": "未解释流量（MiB）",
+      "Title": "未解释流量（KiB）",
       "SignalExpression": null,
       "Queries": [
         {
@@ -94,16 +100,19 @@
           "Joins": [],
           "Measurements": [
             {
-              "Value": "sum(MissingBytes) / 1048576",
-              "Label": "MissingMiB"
+              "Value": "round(sum(MissingBytes) / 1024, 2)",
+              "Label": "已确认"
             },
             {
-              "Value": "max(UnconfirmedBytes) / 1048576",
-              "Label": "PendingMiB"
+              "Value": "round(max(UnconfirmedBytes) / 1024, 2)",
+              "Label": "待核对"
             }
           ],
-          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-reconciliation.template")
+          },
           "GroupBy": [
             "Instance"
           ],
@@ -128,7 +137,7 @@
       "Description": "确认缺失的字节与可能仍在传输中的最大差额。"
     },
     {
-      "Title": "补回连接数",
+      "Title": "补回与未分配流量（KiB）",
       "SignalExpression": null,
       "Queries": [
         {
@@ -136,54 +145,19 @@
           "Joins": [],
           "Measurements": [
             {
-              "Value": "sum(RecoveredConnections)",
-              "Label": "RecoveredConnections"
-            }
-          ],
-          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
-          "SignalExpression": null,
-          "GroupBy": [
-            "Instance"
-          ],
-          "DisplayStyle": {
-            "Type": "Line",
-            "LineFillToZeroY": true,
-            "LineShowMarkers": false,
-            "BarOverlaySum": false,
-            "UseLogarithmicScale": false,
-            "SuppressLegend": false,
-            "Palette": "Default"
-          },
-          "Having": null,
-          "OrderBy": [],
-          "Limit": null
-        }
-      ],
-      "DisplayStyle": {
-        "WidthColumns": 6,
-        "HeightRows": 1
-      },
-      "Description": "来自快照或延迟到达的完整关闭信息。"
-    },
-    {
-      "Title": "补回与未分配流量（MiB）",
-      "SignalExpression": null,
-      "Queries": [
-        {
-          "DataSource": "Stream",
-          "Joins": [],
-          "Measurements": [
-            {
-              "Value": "sum(RecoveredBytes) / 1048576",
-              "Label": "RecoveredMiB"
+              "Value": "round(sum(RecoveredBytes) / 1024, 2)",
+              "Label": "补回"
             },
             {
-              "Value": "sum(UnallocatedBytes) / 1048576",
-              "Label": "UnallocatedMiB"
+              "Value": "round(sum(UnallocatedBytes) / 1024, 2)",
+              "Label": "未分配"
             }
           ],
-          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-reconciliation.template")
+          },
           "GroupBy": [
             "Instance"
           ],
@@ -208,6 +182,184 @@
       "Description": "补回的字节可能已包含未分配流量，请勿相加。"
     },
     {
+      "Title": "补回连接数",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(RecoveredConnections)",
+              "Label": "补回"
+            }
+          ],
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-reconciliation.template")
+          },
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "来自快照或延迟到达的完整关闭信息。"
+    },
+    {
+      "Title": "不完整连接数",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "count(*)",
+              "Label": "不完整"
+            }
+          ],
+          "Where": "Complete = false",
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-closed.template")
+          },
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": null
+    },
+    {
+      "Title": "待发队列峰值（KiB）",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "round(max(QueueBytes) / 1024, 2)",
+              "Label": "待发队列"
+            }
+          ],
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Union",
+            "Left": {
+              "Kind": "Signal",
+              "SignalId": ref("signal-status.template")
+            },
+            "Right": {
+              "Kind": "Signal",
+              "SignalId": ref("signal-reconciliation.template")
+            }
+          },
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "取对账与可选状态采样中的队列大小峰值。"
+    },
+    {
+      "Title": "最旧待发事件年龄（秒）",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "max(OldestEventAgeSeconds)",
+              "Label": "等待时间"
+            }
+          ],
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Union",
+            "Left": {
+              "Kind": "Signal",
+              "SignalId": ref("signal-status.template")
+            },
+            "Right": {
+              "Kind": "Signal",
+              "SignalId": ref("signal-reconciliation.template")
+            }
+          },
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "取对账与可选状态采样中最旧待发事件的最大等待秒数。"
+    },
+    {
       "Title": "采集与投递缺口",
       "SignalExpression": null,
       "Queries": [
@@ -217,11 +369,14 @@
           "Measurements": [
             {
               "Value": "sum(Count)",
-              "Label": "Count"
+              "Label": "次数"
             }
           ],
-          "Where": "Source = 'sing2seq' and EventID = 'collector_gap'",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-gap.template")
+          },
           "GroupBy": [
             "Instance",
             "Reason"
@@ -241,86 +396,10 @@
         }
       ],
       "DisplayStyle": {
-        "WidthColumns": 6,
+        "WidthColumns": 12,
         "HeightRows": 1
       },
       "Description": "按原因区分订阅中断、流量差额、队列溢出和 Seq 拒收。"
-    },
-    {
-      "Title": "待发队列峰值（MiB）",
-      "SignalExpression": null,
-      "Queries": [
-        {
-          "DataSource": "Stream",
-          "Joins": [],
-          "Measurements": [
-            {
-              "Value": "max(QueueBytes) / 1048576",
-              "Label": "QueueMiB"
-            }
-          ],
-          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
-          "SignalExpression": null,
-          "GroupBy": [
-            "Instance"
-          ],
-          "DisplayStyle": {
-            "Type": "Line",
-            "LineFillToZeroY": true,
-            "LineShowMarkers": false,
-            "BarOverlaySum": false,
-            "UseLogarithmicScale": false,
-            "SuppressLegend": false,
-            "Palette": "Default"
-          },
-          "Having": null,
-          "OrderBy": [],
-          "Limit": null
-        }
-      ],
-      "DisplayStyle": {
-        "WidthColumns": 6,
-        "HeightRows": 1
-      },
-      "Description": "每次对账采样待发事件大小。"
-    },
-    {
-      "Title": "最旧待发事件年龄（秒）",
-      "SignalExpression": null,
-      "Queries": [
-        {
-          "DataSource": "Stream",
-          "Joins": [],
-          "Measurements": [
-            {
-              "Value": "max(OldestEventAgeSeconds)",
-              "Label": "Seconds"
-            }
-          ],
-          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
-          "SignalExpression": null,
-          "GroupBy": [
-            "Instance"
-          ],
-          "DisplayStyle": {
-            "Type": "Line",
-            "LineFillToZeroY": true,
-            "LineShowMarkers": false,
-            "BarOverlaySum": false,
-            "UseLogarithmicScale": false,
-            "SuppressLegend": false,
-            "Palette": "Default"
-          },
-          "Having": null,
-          "OrderBy": [],
-          "Limit": null
-        }
-      ],
-      "DisplayStyle": {
-        "WidthColumns": 6,
-        "HeightRows": 1
-      },
-      "Description": "最早排队记录的事件时间距采样时间的秒数。"
     }
   ]
 }

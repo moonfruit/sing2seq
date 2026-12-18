@@ -1,7 +1,7 @@
 {
   "$entity": "signal",
   "Title": "sing-box · 连接明细",
-  "Description": null,
+  "Description": "按关闭时间查看连接累计值和路由链。时段统计请使用「时段流量」。",
   "Filters": [
     {
       "Description": null,

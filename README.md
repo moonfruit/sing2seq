@@ -37,14 +37,14 @@ sing2seq run -u http://localhost:5341 -k XXX -- -c config.json --foo bar
 `run --collect` 在转发日志的同时记录流量。已有 sing-box 进程或由 sing-router 托管时，使用独立的 `collect`。同一实例只启用一个采集器。两种模式都需要 Seq URL，可用环境变量 `SEQ_API_KEY` 传入写入密钥。
 
 ```bash
-sing2seq run --collect --instance mac -C config -u "$SEQ_URL"
+sing2seq run --collect --instance macbook -C config -u "$SEQ_URL"
 sing2seq collect --instance router -C config -u "$SEQ_URL"
 sing2seq collect --instance router --api-url https://router.example.org:9999 -u "$SEQ_URL"
 ```
 
 建议为支持该功能的 sing-box 合并 [近期连接保留配置](deploy/sing-box/observability.json)。采集器自动核对内核累计流量，并尝试从近期关闭记录补回缺失连接。Seq 的「流量采集质量」看板可查看补回量、覆盖率和投递缺口。
 
-[采集配置、数据口径与故障处理](docs/traffic.md) · [Seq 看板、Signal 和查询模板](deploy/seq)
+[采集配置、数据口径与故障处理](docs/traffic.md) · [Seq 看板、Signal 和查询模板](deploy/seq) · [可选的清理策略](docs/traffic.md#可选的数据清理)
 
 ### 命令行参数
 

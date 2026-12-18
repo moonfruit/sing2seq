@@ -1,0 +1,9 @@
+{
+  "$entity": "retentionpolicy",
+  "RetentionTime": "7.00:00:00",
+  "RemovedSignalExpression": {
+    "Kind": "Signal",
+    "SignalId": ref("signal-logs.template")
+  },
+  "DataSource": "Stream"
+}

@@ -6,7 +6,7 @@
   "SignalExpression": null,
   "Charts": [
     {
-      "Title": "上下行流量",
+      "Title": "上下行流量（MiB）",
       "SignalExpression": null,
       "Queries": [
         {
@@ -14,16 +14,19 @@
           "Joins": [],
           "Measurements": [
             {
-              "Value": "sum(UploadDelta) / 1048576",
-              "Label": "UploadMiB"
+              "Value": "round(sum(UploadDelta) / 1048576, 2)",
+              "Label": "上行"
             },
             {
-              "Value": "sum(DownloadDelta) / 1048576",
-              "Label": "DownloadMiB"
+              "Value": "round(sum(DownloadDelta) / 1048576, 2)",
+              "Label": "下行"
             }
           ],
-          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-traffic.template")
+          },
           "GroupBy": [
             "Instance"
           ],
@@ -48,7 +51,7 @@
       "Description": null
     },
     {
-      "Title": "出口流量",
+      "Title": "出口趋势（MiB）",
       "SignalExpression": null,
       "Queries": [
         {
@@ -56,12 +59,15 @@
           "Joins": [],
           "Measurements": [
             {
-              "Value": "sum(UploadDelta + DownloadDelta) / 1048576",
+              "Value": "round(sum(UploadDelta + DownloadDelta) / 1048576, 2)",
               "Label": "MiB"
             }
           ],
-          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-traffic.template")
+          },
           "GroupBy": [
             "Instance",
             "Outbound"
@@ -72,7 +78,7 @@
             "LineShowMarkers": false,
             "BarOverlaySum": false,
             "UseLogarithmicScale": false,
-            "SuppressLegend": false,
+            "SuppressLegend": true,
             "Palette": "Default"
           },
           "Having": null,
@@ -84,7 +90,7 @@
         "WidthColumns": 6,
         "HeightRows": 1
       },
-      "Description": null
+      "Description": "按实际出口分组。悬停查看各时段的出口名称与用量，完整名称和总量见出口排名。"
     },
     {
       "Title": "应用",
@@ -95,15 +101,18 @@
           "Joins": [],
           "Measurements": [
             {
-              "Value": "sum(UploadDelta + DownloadDelta) / 1048576",
+              "Value": "round(sum(UploadDelta + DownloadDelta) / 1048576, 2)",
               "Label": "MiB"
             }
           ],
-          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-traffic.template")
+          },
           "GroupBy": [
             "Instance",
-            "App"
+            "App as 应用"
           ],
           "DisplayStyle": {
             "Type": "Table",
@@ -123,7 +132,7 @@
       ],
       "DisplayStyle": {
         "WidthColumns": 6,
-        "HeightRows": 1
+        "HeightRows": 2
       },
       "Description": null
     },
@@ -136,15 +145,18 @@
           "Joins": [],
           "Measurements": [
             {
-              "Value": "sum(UploadDelta + DownloadDelta) / 1048576",
+              "Value": "round(sum(UploadDelta + DownloadDelta) / 1048576, 2)",
               "Label": "MiB"
             }
           ],
-          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-traffic.template")
+          },
           "GroupBy": [
             "Instance",
-            "RootDomain"
+            "RootDomain as 主域名"
           ],
           "DisplayStyle": {
             "Type": "Table",
@@ -164,48 +176,7 @@
       ],
       "DisplayStyle": {
         "WidthColumns": 6,
-        "HeightRows": 1
-      },
-      "Description": null
-    },
-    {
-      "Title": "客户端",
-      "SignalExpression": null,
-      "Queries": [
-        {
-          "DataSource": "Stream",
-          "Joins": [],
-          "Measurements": [
-            {
-              "Value": "sum(UploadDelta + DownloadDelta) / 1048576",
-              "Label": "MiB"
-            }
-          ],
-          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
-          "SignalExpression": null,
-          "GroupBy": [
-            "Instance",
-            "SourceIP"
-          ],
-          "DisplayStyle": {
-            "Type": "Table",
-            "LineFillToZeroY": true,
-            "LineShowMarkers": false,
-            "BarOverlaySum": false,
-            "UseLogarithmicScale": false,
-            "SuppressLegend": false,
-            "Palette": "Default"
-          },
-          "Having": null,
-          "OrderBy": [
-            "MiB desc"
-          ],
-          "Limit": 20
-        }
-      ],
-      "DisplayStyle": {
-        "WidthColumns": 6,
-        "HeightRows": 1
+        "HeightRows": 2
       },
       "Description": null
     },
@@ -218,17 +189,20 @@
           "Joins": [],
           "Measurements": [
             {
-              "Value": "sum(UploadDelta + DownloadDelta) / 1048576",
+              "Value": "round(sum(UploadDelta + DownloadDelta) / 1048576, 2)",
               "Label": "MiB"
             }
           ],
-          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-traffic.template")
+          },
           "GroupBy": [
             "Instance",
-            "Rule",
-            "RouteOutbound",
-            "Outbound"
+            "Rule as 命中规则",
+            "RouteOutbound as 规则出口",
+            "Outbound as 实际出口"
           ],
           "DisplayStyle": {
             "Type": "Table",
@@ -247,13 +221,13 @@
         }
       ],
       "DisplayStyle": {
-        "WidthColumns": 6,
-        "HeightRows": 1
+        "WidthColumns": 12,
+        "HeightRows": 2
       },
-      "Description": null
+      "Description": "规则出口是路由选中的出口或策略组，实际出口是连接最终使用的节点。"
     },
     {
-      "Title": "采集缺口",
+      "Title": "出口排名",
       "SignalExpression": null,
       "Queries": [
         {
@@ -261,94 +235,21 @@
           "Joins": [],
           "Measurements": [
             {
-              "Value": "sum(Count)",
-              "Label": "Gaps"
-            }
-          ],
-          "Where": "Source = 'sing2seq' and EventID = 'collector_gap'",
-          "SignalExpression": null,
-          "GroupBy": [
-            "Instance",
-            "Reason"
-          ],
-          "DisplayStyle": {
-            "Type": "Line",
-            "LineFillToZeroY": true,
-            "LineShowMarkers": false,
-            "BarOverlaySum": false,
-            "UseLogarithmicScale": false,
-            "SuppressLegend": false,
-            "Palette": "Default"
-          },
-          "Having": null,
-          "OrderBy": [],
-          "Limit": null
-        }
-      ],
-      "DisplayStyle": {
-        "WidthColumns": 6,
-        "HeightRows": 1
-      },
-      "Description": null
-    },
-    {
-      "Title": "不完整连接",
-      "SignalExpression": null,
-      "Queries": [
-        {
-          "DataSource": "Stream",
-          "Joins": [],
-          "Measurements": [
-            {
-              "Value": "count(*)",
-              "Label": "Incomplete"
-            }
-          ],
-          "Where": "Source = 'sing-box-traffic' and EventID = 'connection_closed' and Complete = false",
-          "SignalExpression": null,
-          "GroupBy": [
-            "Instance"
-          ],
-          "DisplayStyle": {
-            "Type": "Line",
-            "LineFillToZeroY": true,
-            "LineShowMarkers": false,
-            "BarOverlaySum": false,
-            "UseLogarithmicScale": false,
-            "SuppressLegend": false,
-            "Palette": "Default"
-          },
-          "Having": null,
-          "OrderBy": [],
-          "Limit": null
-        }
-      ],
-      "DisplayStyle": {
-        "WidthColumns": 6,
-        "HeightRows": 1
-      },
-      "Description": null
-    },
-    {
-      "Title": "待发队列大小",
-      "SignalExpression": null,
-      "Queries": [
-        {
-          "DataSource": "Stream",
-          "Joins": [],
-          "Measurements": [
-            {
-              "Value": "max(QueueBytes) / 1048576",
+              "Value": "round(sum(UploadDelta + DownloadDelta) / 1048576, 2)",
               "Label": "MiB"
             }
           ],
-          "Where": "(Source = 'sing-box-status' and EventID = 'traffic_status') or (Source = 'sing2seq' and EventID = 'traffic_reconciliation')",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-traffic.template")
+          },
           "GroupBy": [
-            "Instance"
+            "Instance",
+            "Outbound as 实际出口"
           ],
           "DisplayStyle": {
-            "Type": "Line",
+            "Type": "Table",
             "LineFillToZeroY": true,
             "LineShowMarkers": false,
             "BarOverlaySum": false,
@@ -357,18 +258,20 @@
             "Palette": "Default"
           },
           "Having": null,
-          "OrderBy": [],
-          "Limit": null
+          "OrderBy": [
+            "MiB desc"
+          ],
+          "Limit": 20
         }
       ],
       "DisplayStyle": {
-        "WidthColumns": 6,
-        "HeightRows": 1
+        "WidthColumns": 7,
+        "HeightRows": 2
       },
-      "Description": "默认使用对账记录。启用 --status-interval 可增加采样点。"
+      "Description": null
     },
     {
-      "Title": "最旧待发事件年龄",
+      "Title": "客户端",
       "SignalExpression": null,
       "Queries": [
         {
@@ -376,17 +279,21 @@
           "Joins": [],
           "Measurements": [
             {
-              "Value": "max(OldestEventAgeSeconds)",
-              "Label": "Seconds"
+              "Value": "round(sum(UploadDelta + DownloadDelta) / 1048576, 2)",
+              "Label": "MiB"
             }
           ],
-          "Where": "(Source = 'sing-box-status' and EventID = 'traffic_status') or (Source = 'sing2seq' and EventID = 'traffic_reconciliation')",
-          "SignalExpression": null,
+          "Where": null,
+          "SignalExpression": {
+            "Kind": "Signal",
+            "SignalId": ref("signal-traffic.template")
+          },
           "GroupBy": [
-            "Instance"
+            "Instance",
+            "SourceIP as 来源地址"
           ],
           "DisplayStyle": {
-            "Type": "Line",
+            "Type": "Table",
             "LineFillToZeroY": true,
             "LineShowMarkers": false,
             "BarOverlaySum": false,
@@ -395,15 +302,17 @@
             "Palette": "Default"
           },
           "Having": null,
-          "OrderBy": [],
-          "Limit": null
+          "OrderBy": [
+            "MiB desc"
+          ],
+          "Limit": 20
         }
       ],
       "DisplayStyle": {
-        "WidthColumns": 6,
-        "HeightRows": 1
+        "WidthColumns": 5,
+        "HeightRows": 2
       },
-      "Description": "默认使用对账记录。启用 --status-interval 可增加采样点。"
+      "Description": null
     }
   ]
 }
