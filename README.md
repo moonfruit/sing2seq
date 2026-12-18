@@ -1,6 +1,6 @@
 # sing2seq
 
-将 [sing-box](https://github.com/SagerNet/sing-box) 日志解析成 CLEF 格式并投递到 [Seq](https://datalust.co/seq) 的 Go 库和命令行工具。
+将 [sing-box](https://github.com/SagerNet/sing-box) 日志解析成 CLEF 格式，支持通过原生 gRPC 采集连接流量和路由信息，批量投递到 [Seq](https://datalust.co/seq) 的 Go 库和命令行工具。
 
 ## 安装 CLI
 
@@ -32,6 +32,20 @@ sing2seq run -u http://localhost:5341 -k XXX -- -c config.json --foo bar
 
 `run` 执行 `sing-box run`（`-p/--sing-box` 可指定其它路径），把子进程 stderr 同时复制到本进程 stderr 与解析器；进程退出码与子进程对齐；期间收到的 SIGINT/SIGTERM/SIGHUP 会转发给子进程。启用 `--timestamp` 时会自动注入临时配置 `{"log":{"timestamp":true}}` 确保解析器能拿到时间戳。
 
+### 原生 API 流量采集
+
+`run --collect` 在转发日志的同时记录流量。已有 sing-box 进程或由 sing-router 托管时，使用独立的 `collect`。同一实例只启用一个采集器。两种模式都需要 Seq URL，可用环境变量 `SEQ_API_KEY` 传入写入密钥。
+
+```bash
+sing2seq run --collect --instance mac -C config -u "$SEQ_URL"
+sing2seq collect --instance router -C config -u "$SEQ_URL"
+sing2seq collect --instance router --api-url https://router.example.org:9999 -u "$SEQ_URL"
+```
+
+建议为支持该功能的 sing-box 合并 [近期连接保留配置](deploy/sing-box/observability.json)。采集器自动核对内核累计流量，并尝试从近期关闭记录补回缺失连接。Seq 的「流量采集质量」看板可查看补回量、覆盖率和投递缺口。
+
+[采集配置、数据口径与故障处理](docs/traffic.md) · [Seq 看板、Signal 和查询模板](deploy/seq)
+
 ### 命令行参数
 
 `pipe` 与 `run` 共享的 flag：
@@ -44,7 +58,7 @@ sing2seq run -u http://localhost:5341 -k XXX -- -c config.json --foo bar
 | `--timestamp`         | pretty stderr 带时间戳；`run` 下还会让 sing-box 输出时间戳 | `false` |
 | `--disable-color`     | pretty stderr 禁用 ANSI 颜色                 | `false` |
 
-`run` 专属 flag：
+`run` 及 `collect` 的配置参数（`-p` 仅适用于 `run`）
 
 | 参数                         | 说明                        | 默认值     |
 |------------------------------|-----------------------------|------------|

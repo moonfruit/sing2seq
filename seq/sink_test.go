@@ -1,6 +1,7 @@
 package seq
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -110,27 +111,31 @@ func TestSinkRetriesOnTransientFailure(t *testing.T) {
 }
 
 func TestSinkBufferOverflowDropsOldest(t *testing.T) {
+	const maxPending = 20
 	block := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		<-block
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer srv.Close()
-	defer close(block)
 
 	bus, got, mu := captureBus(t)
 	em := clef.NewEmitter(clef.EmitterConfig{Source: "sing2seq", Bus: bus})
 
 	s := NewSink(Config{
-		URL:           srv.URL,
-		Emitter:       em,
-		BatchSize:     10,
-		ChannelBuffer: 16,
-		MaxPending:    20,
+		URL:       srv.URL,
+		Emitter:   em,
+		BatchSize: 10,
+		// Submit is nonblocking. Admit the full burst even if the manager
+		// hasn't run yet, so it is the pending queue that overflows.
+		ChannelBuffer: maxPending + 1,
+		MaxPending:    maxPending,
 		DropTarget:    10,
 	})
 	s.Start()
-	for i := 0; i < 200; i++ {
+	defer s.Close()
+	defer close(block)
+	for range maxPending + 1 {
 		s.Submit(newEvent("flood"))
 	}
 
@@ -189,5 +194,44 @@ func TestSinkCloseReturnsLastErrorOnFailedDrain(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "seq ingest failed") {
 		t.Fatalf("error = %v, want seq ingest failed", err)
+	}
+}
+
+func TestOverflowWhilePostingKeepsUnsentTail(t *testing.T) {
+	started, release := make(chan struct{}), make(chan struct{})
+	var bodies []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		bodies = append(bodies, string(body))
+		if len(bodies) == 1 {
+			close(started)
+			<-release
+		}
+	}))
+	defer srv.Close()
+	bus, got, mu := captureBus(t)
+	s := NewSink(Config{URL: srv.URL, MaxPending: 3, DropTarget: 2, Emitter: clef.NewEmitter(clef.EmitterConfig{Bus: bus})})
+	s.Start()
+	s.Submit(newEvent("first"))
+	<-started
+	for _, id := range []string{"old", "tail1", "tail2"} {
+		s.Submit(newEvent(id))
+	}
+	for deadline := time.Now().Add(time.Second); time.Now().Before(deadline); {
+		mu.Lock()
+		hit := len(*got) > 0
+		mu.Unlock()
+		if hit {
+			break
+		}
+		time.Sleep(time.Millisecond)
+	}
+	close(release)
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	srv.Close()
+	if len(bodies) != 2 || !strings.Contains(bodies[1], "tail1") || !strings.Contains(bodies[1], "tail2") {
+		t.Fatalf("%q", bodies)
 	}
 }

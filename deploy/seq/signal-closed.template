@@ -1,0 +1,19 @@
+{
+  "$entity": "signal",
+  "Title": "sing-box · 连接明细",
+  "Description": null,
+  "Filters": [
+    {
+      "Description": null,
+      "DescriptionIsExcluded": false,
+      "Filter": "Source = 'sing-box-traffic' and EventID = 'connection_closed'",
+      "FilterNonStrict": null
+    }
+  ],
+  "Columns": [],
+  "IsProtected": false,
+  "IsIndexSuppressed": false,
+  "Grouping": "Explicit",
+  "ExplicitGroupName": "sing-box",
+  "OwnerId": null
+}

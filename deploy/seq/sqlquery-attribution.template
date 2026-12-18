@@ -1,0 +1,8 @@
+{
+  "$entity": "sqlquery",
+  "Title": "sing-box · 流量归因",
+  "Description": "按观测实例拆分，避免跨设备重复计数",
+  "Sql": "select sum(UploadDelta) as UpBytes, sum(DownloadDelta) as DownBytes, sum(UploadDelta + DownloadDelta) as TrafficBytes from stream where Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed'] group by Instance, App, Target, Rule, RouteOutbound, Outbound order by TrafficBytes desc limit 20",
+  "IsProtected": false,
+  "OwnerId": null
+}

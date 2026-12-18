@@ -1,0 +1,326 @@
+{
+  "$entity": "dashboard",
+  "OwnerId": null,
+  "Title": "sing-box · 流量采集质量",
+  "IsProtected": false,
+  "SignalExpression": null,
+  "Charts": [
+    {
+      "Title": "字节覆盖率下限（%）",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "min(Coverage)",
+              "Label": "CoveragePercent"
+            }
+          ],
+          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "同一实例各对账窗口的最低覆盖率。暂未确认的差额单独展示。"
+    },
+    {
+      "Title": "内核与采集字节数（MiB）",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(KernelBytes) / 1048576",
+              "Label": "KernelMiB"
+            },
+            {
+              "Value": "sum(ObservedBytes) / 1048576",
+              "Label": "ObservedMiB"
+            }
+          ],
+          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "采集量包含补回及尚未分配到分钟的字节。"
+    },
+    {
+      "Title": "未解释流量（MiB）",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(MissingBytes) / 1048576",
+              "Label": "MissingMiB"
+            },
+            {
+              "Value": "max(UnconfirmedBytes) / 1048576",
+              "Label": "PendingMiB"
+            }
+          ],
+          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "确认缺失的字节与可能仍在传输中的最大差额。"
+    },
+    {
+      "Title": "补回连接数",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(RecoveredConnections)",
+              "Label": "RecoveredConnections"
+            }
+          ],
+          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "来自快照或延迟到达的完整关闭信息。"
+    },
+    {
+      "Title": "补回与未分配流量（MiB）",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(RecoveredBytes) / 1048576",
+              "Label": "RecoveredMiB"
+            },
+            {
+              "Value": "sum(UnallocatedBytes) / 1048576",
+              "Label": "UnallocatedMiB"
+            }
+          ],
+          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "补回的字节可能已包含未分配流量，请勿相加。"
+    },
+    {
+      "Title": "采集与投递缺口",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(Count)",
+              "Label": "Count"
+            }
+          ],
+          "Where": "Source = 'sing2seq' and EventID = 'collector_gap'",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance",
+            "Reason"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "按原因区分订阅中断、流量差额、队列溢出和 Seq 拒收。"
+    },
+    {
+      "Title": "待发队列峰值（MiB）",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "max(QueueBytes) / 1048576",
+              "Label": "QueueMiB"
+            }
+          ],
+          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "每次对账采样待发事件大小。"
+    },
+    {
+      "Title": "最旧待发事件年龄（秒）",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "max(OldestEventAgeSeconds)",
+              "Label": "Seconds"
+            }
+          ],
+          "Where": "Source = 'sing2seq' and EventID = 'traffic_reconciliation'",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "最早排队记录的事件时间距采样时间的秒数。"
+    }
+  ]
+}

@@ -1,0 +1,409 @@
+{
+  "$entity": "dashboard",
+  "OwnerId": null,
+  "Title": "sing-box · 流量与路由",
+  "IsProtected": false,
+  "SignalExpression": null,
+  "Charts": [
+    {
+      "Title": "上下行流量",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(UploadDelta) / 1048576",
+              "Label": "UploadMiB"
+            },
+            {
+              "Value": "sum(DownloadDelta) / 1048576",
+              "Label": "DownloadMiB"
+            }
+          ],
+          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": null
+    },
+    {
+      "Title": "出口流量",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(UploadDelta + DownloadDelta) / 1048576",
+              "Label": "MiB"
+            }
+          ],
+          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance",
+            "Outbound"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": null
+    },
+    {
+      "Title": "应用",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(UploadDelta + DownloadDelta) / 1048576",
+              "Label": "MiB"
+            }
+          ],
+          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance",
+            "App"
+          ],
+          "DisplayStyle": {
+            "Type": "Table",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [
+            "MiB desc"
+          ],
+          "Limit": 20
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": null
+    },
+    {
+      "Title": "主域名",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(UploadDelta + DownloadDelta) / 1048576",
+              "Label": "MiB"
+            }
+          ],
+          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance",
+            "RootDomain"
+          ],
+          "DisplayStyle": {
+            "Type": "Table",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [
+            "MiB desc"
+          ],
+          "Limit": 20
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": null
+    },
+    {
+      "Title": "客户端",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(UploadDelta + DownloadDelta) / 1048576",
+              "Label": "MiB"
+            }
+          ],
+          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance",
+            "SourceIP"
+          ],
+          "DisplayStyle": {
+            "Type": "Table",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [
+            "MiB desc"
+          ],
+          "Limit": 20
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": null
+    },
+    {
+      "Title": "路由规则与出口",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(UploadDelta + DownloadDelta) / 1048576",
+              "Label": "MiB"
+            }
+          ],
+          "Where": "Source = 'sing-box-traffic' and EventID in ['traffic_minute', 'connection_closed']",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance",
+            "Rule",
+            "RouteOutbound",
+            "Outbound"
+          ],
+          "DisplayStyle": {
+            "Type": "Table",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [
+            "MiB desc"
+          ],
+          "Limit": 20
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": null
+    },
+    {
+      "Title": "采集缺口",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "sum(Count)",
+              "Label": "Gaps"
+            }
+          ],
+          "Where": "Source = 'sing2seq' and EventID = 'collector_gap'",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance",
+            "Reason"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": null
+    },
+    {
+      "Title": "不完整连接",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "count(*)",
+              "Label": "Incomplete"
+            }
+          ],
+          "Where": "Source = 'sing-box-traffic' and EventID = 'connection_closed' and Complete = false",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": null
+    },
+    {
+      "Title": "待发队列大小",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "max(QueueBytes) / 1048576",
+              "Label": "MiB"
+            }
+          ],
+          "Where": "(Source = 'sing-box-status' and EventID = 'traffic_status') or (Source = 'sing2seq' and EventID = 'traffic_reconciliation')",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "默认使用对账记录。启用 --status-interval 可增加采样点。"
+    },
+    {
+      "Title": "最旧待发事件年龄",
+      "SignalExpression": null,
+      "Queries": [
+        {
+          "DataSource": "Stream",
+          "Joins": [],
+          "Measurements": [
+            {
+              "Value": "max(OldestEventAgeSeconds)",
+              "Label": "Seconds"
+            }
+          ],
+          "Where": "(Source = 'sing-box-status' and EventID = 'traffic_status') or (Source = 'sing2seq' and EventID = 'traffic_reconciliation')",
+          "SignalExpression": null,
+          "GroupBy": [
+            "Instance"
+          ],
+          "DisplayStyle": {
+            "Type": "Line",
+            "LineFillToZeroY": true,
+            "LineShowMarkers": false,
+            "BarOverlaySum": false,
+            "UseLogarithmicScale": false,
+            "SuppressLegend": false,
+            "Palette": "Default"
+          },
+          "Having": null,
+          "OrderBy": [],
+          "Limit": null
+        }
+      ],
+      "DisplayStyle": {
+        "WidthColumns": 6,
+        "HeightRows": 1
+      },
+      "Description": "默认使用对账记录。启用 --status-interval 可增加采样点。"
+    }
+  ]
+}

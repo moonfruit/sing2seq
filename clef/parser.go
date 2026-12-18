@@ -227,6 +227,9 @@ func parseLine(raw string) *Event {
 		hasConn = true
 		if n, err := strconv.Atoi(conn); err == nil {
 			ev.Set("ConnectionId", n)
+		} else if id, err := strconv.ParseUint(conn, 10, 32); err == nil {
+			// A uint32 log ID can exceed MaxInt on 32-bit routers.
+			ev.Set("ConnectionId", uint32(id))
 		} else {
 			ev.Set("ConnectionId", conn)
 		}
