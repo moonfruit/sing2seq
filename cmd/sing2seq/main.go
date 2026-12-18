@@ -27,10 +27,17 @@ func main() {
 	}
 	runOpts.Pipe.Bind(runCmd.Flags())
 	runCmd.Flags().StringVarP(&runOpts.SingBox, "sing-box", "p", "sing-box", "sing-box command to spawn")
-	runCmd.Flags().StringArrayVarP(&runOpts.Config, "config", "c", nil, "sing-box configuration file path")
-	runCmd.Flags().StringArrayVarP(&runOpts.ConfigDirectory, "config-directory", "C", nil, "sing-box configuration directory path")
-	runCmd.Flags().StringVarP(&runOpts.Directory, "directory", "D", "", "sing-box working directory")
-
+	runCmd.Flags().BoolVar(&runOpts.Collect, "collect", false, "collect sing-box traffic in addition to stderr logs")
+	runOpts.bindTraffic(runCmd.Flags())
+	collector := &RunCmd{}
+	collectCmd := &cobra.Command{Use: "collect", Short: "Collect traffic from an existing sing-box API", Args: cobra.NoArgs, SilenceUsage: true,
+		RunE: func(*cobra.Command, []string) error { return collector.standalone() }}
+	collector.bindTraffic(collectCmd.Flags())
+	flags := collectCmd.Flags()
+	flags.StringVar(&collector.Instance, "instance", "", "instance name (defaults to hostname)")
+	flags.StringVarP(&collector.URL, "url", "u", "", "Seq base URL")
+	flags.StringVarP(&collector.APIKey, "api-key", "k", "", "Seq API key (or SEQ_API_KEY)")
+	flags.BoolVar(&collector.Insecure, "insecure", false, "skip Seq TLS verification")
 	rootCmd := &cobra.Command{
 		Use:     "sing2seq",
 		Short:   "Forward sing-box logs to Seq",
@@ -38,7 +45,7 @@ func main() {
 		Run:     pipeRun,
 	}
 	rootCmd.Flags().AddFlagSet(pipeCmd.Flags())
-	rootCmd.AddCommand(pipeCmd, runCmd)
+	rootCmd.AddCommand(pipeCmd, runCmd, collectCmd)
 
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)

@@ -1,0 +1,9 @@
+{
+  "experimental": {
+    "observability": {
+      "enabled": true,
+      "recent_connections": 4096,
+      "recent_ttl": "5m"
+    }
+  }
+}

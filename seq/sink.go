@@ -7,14 +7,15 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/moonfruit/sing2seq/clef"
+	"github.com/moonfruit/sing2seq/internal/ingest"
 )
 
 const (
@@ -137,7 +138,7 @@ func (s *Sink) run() {
 	defer close(s.done)
 
 	var pending []*clef.Event
-	var inflight bool
+	var inflight int
 	var droppedTotal int
 	backoff := s.cfg.InitialBackoff
 	var retryC <-chan time.Time
@@ -145,13 +146,13 @@ func (s *Sink) run() {
 	closed := false
 
 	dispatch := func() {
-		if inflight || retryC != nil || len(pending) == 0 {
+		if inflight != 0 || retryC != nil || len(pending) == 0 {
 			return
 		}
 		n := min(len(pending), s.cfg.BatchSize)
 		batch := make([]*clef.Event, n)
 		copy(batch, pending[:n])
-		inflight = true
+		inflight = n
 		go func() {
 			resultC <- postResult{n: n, err: s.post(batch)}
 		}()
@@ -173,8 +174,9 @@ func (s *Sink) run() {
 			}
 			pending = append(pending, ev)
 			if len(pending) > s.cfg.MaxPending {
-				drop := len(pending) - s.cfg.DropTarget
-				pending = pending[:copy(pending, pending[drop:])]
+				// Keep the prefix that the in-flight response will acknowledge.
+				drop := len(pending) - min(inflight+s.cfg.DropTarget, s.cfg.MaxPending)
+				pending = slices.Delete(pending, inflight, inflight+drop)
 				droppedTotal += drop
 				s.diag(clef.LevelWarn, "buffer_overflow",
 					"buffer overflow: dropped {Dropped} oldest events (total dropped={TotalDropped})",
@@ -183,9 +185,9 @@ func (s *Sink) run() {
 			dispatch()
 
 		case r := <-resultC:
-			inflight = false
+			inflight = 0
 			if r.err == nil {
-				pending = pending[:copy(pending, pending[r.n:])]
+				pending = slices.Delete(pending, 0, r.n)
 				backoff = s.cfg.InitialBackoff
 				dispatch()
 			} else if closed {
@@ -194,7 +196,7 @@ func (s *Sink) run() {
 					"post failed during shutdown (pending={Pending}): {Error}; dropping remaining events",
 					map[string]any{"Pending": len(pending), "Error": r.err.Error()})
 				droppedTotal += len(pending)
-				pending = pending[:0]
+				pending = nil
 			} else {
 				s.diag(clef.LevelWarn, "post_failed",
 					"post failed (pending={Pending}): {Error}; retry in {RetryIn}",
@@ -208,7 +210,7 @@ func (s *Sink) run() {
 			dispatch()
 		}
 
-		if closed && !inflight && retryC == nil && len(pending) == 0 {
+		if closed && inflight == 0 && retryC == nil && len(pending) == 0 {
 			return
 		}
 	}
@@ -226,26 +228,8 @@ func (s *Sink) post(events []*clef.Event) error {
 		}
 		body.Write(data)
 	}
-	url := strings.TrimRight(s.cfg.URL, "/") + "/ingest/clef"
-	req, err := http.NewRequestWithContext(context.Background(), http.MethodPost, url, &body)
-	if err != nil {
-		return err
-	}
-	req.Header.Set("Content-Type", "application/vnd.serilog.clef")
-	if s.cfg.APIKey != "" {
-		req.Header.Set("X-Seq-ApiKey", s.cfg.APIKey)
-	}
-	resp, err := s.cfg.HTTPClient.Do(req)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode >= 300 {
-		data, _ := io.ReadAll(resp.Body)
-		return fmt.Errorf("seq ingest failed: %d %q", resp.StatusCode, data)
-	}
-	_, _ = io.Copy(io.Discard, resp.Body)
-	return nil
+	_, err := ingest.Post(context.Background(), s.cfg.HTTPClient, s.cfg.URL, s.cfg.APIKey, body.Bytes())
+	return err
 }
 
 func (s *Sink) diag(level clef.Level, eventID, mt string, fields map[string]any) {
